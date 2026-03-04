@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+{% block title %}Nova Ordem de Serviço{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+  <div class="card shadow-sm border-0">
+
+    <div class="card-header bg-white border-bottom">
+      <h4 class="mb-0 fw-bold">🔧 Nova Ordem de Serviço</h4>
+    </div>
+
+    <div class="card-body">
+
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- ================= CLIENTE / VEÍCULO ================= -->
+        <div class="mb-4">
+          <h6 class="fw-bold text-secondary mb-3">👤 Cliente / Veículo</h6>
+
+          <div class="row g-3">
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Cliente</label>
+              {{ form.cliente|add_class:"form-select" }}
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Frota</label>
+              {{ form.frota|add_class:"form-select" }}
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Placa (se não for frota)</label>
+              {{ form.placa_avulsa|add_class:"form-control" }}
+            </div>
+
+          </div>
+        </div>
+
+        <hr>
+
+        <!-- ================= DADOS DO SERVIÇO ================= -->
+        <div class="mb-4">
+          <h6 class="fw-bold text-secondary mb-3">🛠 Dados do Serviço</h6>
+
+          <div class="row g-3">
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Data</label>
+              {{ form.data|add_class:"form-control" }}
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Tipo Serviço</label>
+              {{ form.tipo_servico|add_class:"form-select" }}
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Atendimento</label>
+              {{ form.tipo_atendimento|add_class:"form-select" }}
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Status</label>
+              {{ form.status|add_class:"form-select" }}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Tipo Manutenção</label>
+              {{ form.tipo_manutencao|add_class:"form-control" }}
+            </div>
+
+          </div>
+        </div>
+
+        <hr>
+
+        <!-- ================= OBSERVAÇÃO ================= -->
+        <div class="mb-4">
+          <h6 class="fw-bold text-secondary mb-3">📝 Observações</h6>
+
+          {{ form.observacao|add_class:"form-control" }}
+        </div>
+
+        <!-- ================= FOTOS ================= -->
+        <div class="mb-4">
+          <h6 class="fw-bold text-secondary mb-3">📸 Fotos do Serviço</h6>
+
+          <input type="file" name="imagens" multiple class="form-control">
+          <small class="text-muted">
+            Você pode selecionar várias imagens.
+          </small>
+        </div>
+
+        <!-- ================= BOTÕES ================= -->
+        <div class="d-flex justify-content-end gap-2">
+          <a href="{% url 'lista_manutencoes' %}" class="btn btn-outline-secondary">
+            Cancelar
+          </a>
+          <button type="submit" class="btn btn-primary">
+            Salvar Ordem
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    const clienteSelect = document.getElementById("id_cliente");
+    const campoFrota = document.getElementById("campo-frota");
+    const campoPlaca = document.getElementById("campo-placa");
+
+    function atualizarCampos() {
+        const selectedOption = clienteSelect.options[clienteSelect.selectedIndex];
+        const texto = selectedOption.text.toLowerCase();
+
+        if (texto.includes("empresa")) {
+            campoFrota.style.display = "block";
+            campoPlaca.style.display = "none";
+        } else {
+            campoFrota.style.display = "none";
+            campoPlaca.style.display = "block";
+        }
+    }
+
+    clienteSelect.addEventListener("change", atualizarCampos);
+    atualizarCampos();
+});
+</script>
+
+{% endblock %}

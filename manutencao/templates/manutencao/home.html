@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Início{% endblock %}
+
+{% block content %}
+<div class="p-4 bg-white rounded shadow-sm">
+  <h1 class="h3 mb-2">🚛 Controle de Manutenção</h1>
+  <p class="text-muted mb-4">Sistema interno para registrar e consultar serviços por frota.</p>
+
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-primary" href="{% url 'lista_manutencoes' %}">Ver Manutenções</a>
+    <a class="btn btn-success" href="{% url 'criar_manutencao' %}">Nova Manutenção</a>
+    <a class="btn btn-outline-primary" href="{% url 'relatorio_frota' %}">Relatório</a>
+  </div>
+</div>
+{% endblock %}

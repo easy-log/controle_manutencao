@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Relatório{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 m-0">📊 Relatório por Frota</h1>
+
+  {% if manutencoes and total > 0 %}
+    <a class="btn btn-outline-primary"
+       href="{% url 'relatorio_pdf' %}?frota={{ frota_selecionada }}&data_inicio={{ request.GET.data_inicio }}&data_fim={{ request.GET.data_fim }}">
+      Exportar PDF
+    </a>
+  {% endif %}
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form method="GET" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">Frota</label>
+        <select name="frota" class="form-select">
+          <option value="">Selecione</option>
+          {% for f in frotas %}
+            <option value="{{ f.id }}"
+              {% if frota_selecionada == f.id|stringformat:"s" %}selected{% endif %}>
+              {{ f.numero }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Data início</label>
+        <input type="date" name="data_inicio" class="form-control" value="{{ request.GET.data_inicio }}">
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Data fim</label>
+        <input type="date" name="data_fim" class="form-control" value="{{ request.GET.data_fim }}">
+      </div>
+
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100">Gerar</button>
+        <a class="btn btn-outline-secondary w-100" href="{% url 'relatorio_frota' %}">Limpar</a>
+      </div>
+    </form>
+
+    {% if frota_selecionada %}
+      <hr class="my-4">
+
+      {% if manutencoes and total > 0 %}
+        <div class="d-flex flex-wrap gap-2">
+          <span class="badge text-bg-primary p-2">Total: {{ total }}</span>
+
+          {% if request.GET.data_inicio %}
+            <span class="badge text-bg-light border p-2">Início: {{ request.GET.data_inicio }}</span>
+          {% endif %}
+          {% if request.GET.data_fim %}
+            <span class="badge text-bg-light border p-2">Fim: {{ request.GET.data_fim }}</span>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+{% if frota_selecionada %}
+  {% if manutencoes and total > 0 %}
+
+    <!-- TABELA -->
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-striped table-hover align-middle">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Serviço</th>
+                <th>Atendimento</th>
+                <th>Status</th>
+                <th class="text-end">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in manutencoes %}
+              <tr>
+                <td>{{ m.data }}</td>
+                <td class="fw-semibold">{{ m.tipo_manutencao }}</td>
+                <td>{{ m.tipo_atendimento }}</td>
+                <td>{{ m.status }}</td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'detalhe_manutencao' m.id %}">Ver</a>
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'editar_manutencao' m.id %}">Editar</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  {% else %}
+    <div class="alert alert-warning shadow-sm">
+      Nenhuma manutenção encontrada para essa frota com os filtros escolhidos.
+    </div>
+  {% endif %}
+{% else %}
+  <div class="alert alert-info shadow-sm">
+    Selecione uma frota para gerar o relatório.
+  </div>
+{% endif %}
+{% endblock %}

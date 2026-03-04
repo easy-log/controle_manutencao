@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Detalhe{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h4 m-0">🔧 Detalhe da Manutenção</h1>
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'lista_manutencoes' %}">Voltar</a>
+    </div>
+
+<div class="row mb-3">
+  <div class="col-md-6">
+    <p><strong>Cliente:</strong>
+      {% if manutencao.cliente %}
+        {{ manutencao.cliente.nome }}
+      {% else %}
+        -
+      {% endif %}
+    </p>
+
+    <p><strong>Frota:</strong>
+      {% if manutencao.frota %}
+        {{ manutencao.frota.numero }}
+      {% else %}
+        -
+      {% endif %}
+    </p>
+
+    <p><strong>Placa:</strong>
+      {% if manutencao.placa_avulsa %}
+        {{ manutencao.placa_avulsa }}
+      {% elif manutencao.frota and manutencao.frota.placa %}
+        {{ manutencao.frota.placa }}
+      {% else %}
+        -
+      {% endif %}
+    </p>
+
+    <p><strong>Marca:</strong>
+      {% if manutencao.frota %}
+        {{ manutencao.frota.marca }}
+      {% else %}
+        -
+      {% endif %}
+    </p>
+
+    <p><strong>Tipo Veículo:</strong>
+      {% if manutencao.frota %}
+        {{ manutencao.frota.tipo_veiculo }}
+      {% else %}
+        -
+      {% endif %}
+    </p>
+
+
+    <p><strong>Marca:</strong> {{ manutencao.marca }}</p>
+<p><strong>Tipo Veículo:</strong> {{ manutencao.tipo_veiculo }}</p>
+
+
+
+
+
+
+
+    <p><strong>Data:</strong> {{ manutencao.data }}</p>
+    <p><strong>Tipo Serviço:</strong> {{ manutencao.tipo_servico }}</p>
+    <p><strong>Tipo Atendimento:</strong> {{ manutencao.tipo_atendimento }}</p>
+  </div>
+
+  <div class="col-md-6">
+    <p><strong>Tipo Manutenção:</strong> {{ manutencao.tipo_manutencao }}</p>
+    <p><strong>Status:</strong> {{ manutencao.status }}</p>
+  </div>
+</div>
+
+    <div class="mb-3">
+      <strong>Observação:</strong>
+      <div class="border rounded p-2 bg-light">
+        {{ manutencao.observacao }}
+      </div>
+    </div>
+
+    <hr>
+
+<style>
+  .foto-galeria{
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    object-position: center;
+    cursor: pointer;
+  }
+  @media (max-width: 768px){
+    .foto-galeria{ height: 160px; }
+  }
+</style>
+
+<h5 class="mb-3">📸 Fotos do Serviço</h5>
+
+<a class="btn btn-sm btn-primary mb-3" href="{% url 'adicionar_fotos' manutencao.id %}">
+  + Adicionar fotos
+</a>
+
+<div class="row g-3">
+  {# FOTO ANTIGA (se ainda existir no model Manutencao) #}
+  {% if manutencao.imagem %}
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <img src="{{ manutencao.imagem.url }}"
+             class="card-img-top foto-galeria"
+             data-bs-toggle="modal"
+             data-bs-target="#fotoModal"
+             data-foto="{{ manutencao.imagem.url }}"
+             alt="Foto do serviço">
+      </div>
+    </div>
+  {% endif %}
+
+  {# FOTOS NOVAS (múltiplas) #}
+  {% for foto in manutencao.fotos.all %}
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <img src="{{ foto.imagem.url }}"
+             class="card-img-top foto-galeria"
+             data-bs-toggle="modal"
+             data-bs-target="#fotoModal"
+             data-foto="{{ foto.imagem.url }}"
+             alt="Foto do serviço">
+
+        <div class="card-body p-2 d-flex justify-content-end">
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'deletar_foto' foto.id %}">Excluir</a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    {% if not manutencao.imagem %}
+      <p class="text-muted">Nenhuma foto cadastrada.</p>
+    {% endif %}
+  {% endfor %}
+</div>
+
+<!-- MODAL -->
+<div class="modal fade" id="fotoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-body p-2">
+        <img id="fotoModalImg" src="" class="img-fluid rounded" alt="Foto ampliada">
+      </div>
+      <div class="modal-footer py-2">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const fotoModal = document.getElementById('fotoModal');
+  const fotoModalImg = document.getElementById('fotoModalImg');
+
+  fotoModal.addEventListener('show.bs.modal', function (event) {
+    const trigger = event.relatedTarget;
+    const url = trigger.getAttribute('data-foto');
+    fotoModalImg.src = url;
+  });
+
+  fotoModal.addEventListener('hidden.bs.modal', function () {
+    fotoModalImg.src = "";
+  });
+</script>
+
+  </div>
+</div>
+{% endblock %}
